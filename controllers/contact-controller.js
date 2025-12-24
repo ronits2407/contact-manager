@@ -1,4 +1,5 @@
 const asyncHandler = require("express-async-handler");
+const Contact = require("../model/contactModel");
 
 
 //@description Get all contacts
@@ -7,7 +8,8 @@ const asyncHandler = require("express-async-handler");
 
 const getContacts = async (req, res) => {
     // res.send("Get all contacts");
-    res.status(200).json({message : "Get all contacts"});
+    const contacts = await Contact.find();
+    res.status(200).json(contacts);
 };
 
 //@description Create New contacts
@@ -26,7 +28,12 @@ const createContact = asyncHandler(async (req, res) => {
         // throuwing wrrors are handled differently in express routees
         throw new Error("All fields are mandatory !");
     }
-    res.status(200).json({message : "Create contact"});
+
+    const contact = await Contact.create({
+        name, email, phone,
+    });
+
+    res.status(201).json(contact);
 });
 
 //@description Get "id" contact
@@ -35,7 +42,12 @@ const createContact = asyncHandler(async (req, res) => {
 
 const getContact = asyncHandler(async (req, res) => {
     // res.send("Get all contacts");
-    res.status(200).json({message : `Get Contact for ${req.params.id}`});
+    const contact = await Contact.findById(req.params.id);
+    if (!contact) {
+        res.status(400);
+        throw new Error("Contact not found");
+    }
+    res.status(200).json(contact);
 });
 
 //@description DEL id contacts
@@ -44,7 +56,14 @@ const getContact = asyncHandler(async (req, res) => {
 
 const deleteContact = asyncHandler(async (req, res) => {
     // res.send("Get all contacts");
-    res.status(200).json({message : `Delete contact for ${req.params.id}`});
+    const contact = await Contact.findById(req.params.id);
+    if (!contact) {
+        res.status(400);
+        throw new Error("Contact not found");
+    }
+
+    await Contact.findByIdAndDelete(req.params.id);
+    res.status(200).json(contact);
 });
 
 //@description UPDATE id contacts
@@ -53,7 +72,18 @@ const deleteContact = asyncHandler(async (req, res) => {
 
 const updateContact = asyncHandler(async (req, res) => {
     // res.send("Get all contacts");
-    res.status(200).json({message : `Update contact for ${req.params.id}`});
+    const contact = await Contact.findById(req.params.id);
+
+    if (!contact) {
+        res.status(400);
+        throw new Error("Contact not Found");
+    }
+
+    const updatedContact = await Contact.findByIdAndUpdate(req.params.id,
+        req.body, {new : true}
+    );
+
+    res.status(200).json(updatedContact);
 });
 
 
