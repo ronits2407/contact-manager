@@ -13,6 +13,15 @@ const getContacts = (req, res) => {
 
 const createContact = (req, res) => {
     // res.send("Get all contacts");
+    // body is added by the json parser
+    console.log(req.body);
+    const {name, email, phone} = req.body;
+    if (!name || !email || !phone) {
+        res.status(400);
+        // returns a HTML doument containing error , without custom middleware
+        // after custom error handleing middleware it returns in json format
+        throw new Error("All fields are mandatory !");
+    }
     res.status(200).json({message : "Create contact"});
 };
 
