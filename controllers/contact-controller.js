@@ -4,17 +4,17 @@ const Contact = require("../model/contactModel");
 
 //@description Get all contacts
 //@route GET /api/contacts
-//@access public
+//@access private
 
 const getContacts = asyncHandler(async (req, res) => {
     // res.send("Get all contacts");
-    const contacts = await Contact.find();
+    const contacts = await Contact.find({user_id : req.user.id});
     res.status(200).json(contacts);
 });
 
 //@description Create New contacts
 //@route POST /api/contacts
-//@access public
+//@access private
 
 const createContact = asyncHandler(async (req, res) => {
     // res.send("Get all contacts");
@@ -30,7 +30,7 @@ const createContact = asyncHandler(async (req, res) => {
     }
 
     const contact = await Contact.create({
-        name, email, phone,
+        name, email, phone, user_id : req.user.id
     });
 
     res.status(201).json(contact);
@@ -38,7 +38,7 @@ const createContact = asyncHandler(async (req, res) => {
 
 //@description Get "id" contact
 //@route GET /api/contacts/:id
-//@access public
+//@access private
 
 const getContact = asyncHandler(async (req, res) => {
     // res.send("Get all contacts");
@@ -47,12 +47,18 @@ const getContact = asyncHandler(async (req, res) => {
         res.status(400);
         throw new Error("Contact not found");
     }
+
+    if (contact.user_id.toString() != req.user.id) {
+        res.status(403);
+        throw new Error("User dont have permission to get others users contacts");
+    }
+
     res.status(200).json(contact);
 });
 
 //@description DEL id contacts
 //@route DEL /api/contacts/:id
-//@access public
+//@access private
 
 const deleteContact = asyncHandler(async (req, res) => {
     // res.send("Get all contacts");
@@ -62,13 +68,18 @@ const deleteContact = asyncHandler(async (req, res) => {
         throw new Error("Contact not found");
     }
 
+    if (contact.user_id.toString() != req.user.id) {
+        res.status(403);
+        throw new Error("User dont have permission to delete other user's contacts");
+    }
+
     await Contact.findByIdAndDelete(req.params.id);
     res.status(200).json(contact);
 });
 
 //@description UPDATE id contacts
 //@route PUT /api/contacts/:id
-//@access public
+//@access private
 
 const updateContact = asyncHandler(async (req, res) => {
     // res.send("Get all contacts");
@@ -77,6 +88,11 @@ const updateContact = asyncHandler(async (req, res) => {
     if (!contact) {
         res.status(400);
         throw new Error("Contact not Found");
+    }
+
+    if (contact.user_id.toString() != req.user.id) {
+        res.status(403);
+        throw new Error("User dont have permission to edit other user's contacts");
     }
 
     const updatedContact = await Contact.findByIdAndUpdate(req.params.id,
