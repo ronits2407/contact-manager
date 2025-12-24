@@ -6,11 +6,11 @@ const Contact = require("../model/contactModel");
 //@route GET /api/contacts
 //@access public
 
-const getContacts = async (req, res) => {
+const getContacts = asyncHandler(async (req, res) => {
     // res.send("Get all contacts");
     const contacts = await Contact.find();
     res.status(200).json(contacts);
-};
+});
 
 //@description Create New contacts
 //@route POST /api/contacts
